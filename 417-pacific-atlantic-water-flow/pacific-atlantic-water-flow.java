@@ -10,50 +10,52 @@ class Solution {
     }
     static int dx[]={-1,0,1,0};
     static int dy[]={0,1,0,-1};
-    static boolean isPacific,isAtlantic;
-    public void dfs(int val,int i,int j,int r,int c,int vis[][],int heights[][],HashMap<String,Boolean> hm)
+    public void dfs(int i,int j,int heights[][],int vis[][],boolean ocean[][],int r,int c)
     {
-        if(hm.containsKey(i+" "+j))
-        {
-            isPacific=true;
-            isAtlantic=true;
-            return;
-        }
         vis[i][j]=1;
-        if(i==0 || j==0)
-        isPacific=true;
-        if(i==(r-1) || j==(c-1))
-        isAtlantic=true;
-        if(isPacific && isAtlantic)
-        return;
+        ocean[i][j]=true;
         for(int k=0;k<4;k++)
         {
-            int nx=dx[k]+i;
-            int ny=dy[k]+j;
-            if(nx>=0 && nx<r && ny>=0 && ny<c && vis[nx][ny]==0 && heights[nx][ny]<=val)
-            dfs(heights[nx][ny],nx,ny,r,c,vis,heights,hm);
+            int ni=dx[k]+i;
+            int nj=dy[k]+j;
+            if(ni>=0 && ni<r && nj>=0 && nj<c && vis[ni][nj]==0 && heights[ni][nj]>=heights[i][j])
+            dfs(ni,nj,heights,vis,ocean,r,c);
         }
-        vis[i][j]=0;
     }
     public List<List<Integer>> pacificAtlantic(int[][] heights) {
         int r=heights.length,c=heights[0].length;
         List<List<Integer>> ans=new ArrayList<>();
-        HashMap<String,Boolean> hm=new HashMap<>();
+        boolean isPacific[][]=new boolean[r][c];
+        boolean isAtlantic[][]=new boolean[r][c];
+        int vis[][]=new int[r][c];
+        for(int i=0;i<r;i++)
+        {
+            dfs(i,0,heights,vis,isPacific,r,c);
+        }
+        for(int i=0;i<c;i++)
+        {
+            dfs(0,i,heights,vis,isPacific,r,c);
+        }
+        vis=new int[r][c];
+        for(int i=0;i<r;i++)
+        {
+            dfs(i,c-1,heights,vis,isAtlantic,r,c);
+        }
+        for(int i=0;i<c;i++)
+        {
+            dfs(r-1,i,heights,vis,isAtlantic,r,c);
+        }
+
         for(int i=0;i<r;i++)
         {
             for(int j=0;j<c;j++)
             {
-                int vis[][]=new int[r][c];
-                isPacific=false;
-                isAtlantic=false;
-                dfs(heights[i][j],i,j,r,c,vis,heights,hm);
-                if(isPacific && isAtlantic)
+                if(isPacific[i][j] && isAtlantic[i][j])
                 {
                     List<Integer> tmp=new ArrayList<>();
                     tmp.add(i);
                     tmp.add(j);
                     ans.add(tmp);
-                    hm.put(i+" "+j,true);
                 }
             }
         }
