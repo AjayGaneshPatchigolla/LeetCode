@@ -1,12 +1,11 @@
 class Solution {
     static class DisjointSet
     {
-        int n,parent[];
-        HashMap<Integer,HashSet<Integer>> hm;
-        public DisjointSet(int n,HashMap<Integer,HashSet<Integer>> hm)
+        int n,parent[],restrictions[][];
+        public DisjointSet(int n,int restrictions[][])
         {
             this.n=n;
-            this.hm=hm;
+            this.restrictions=restrictions;
             this.parent=new int[n];
             for(int i=0;i<n;i++)
             parent[i]=i;
@@ -19,31 +18,21 @@ class Solution {
             return parent[n]=findParent(parent[n]);
         }
 
-        private List<Integer> findGroup(int node)
-        {
-            List<Integer> tmp=new ArrayList<>();
-            for(int i=0;i<n;i++){
-                if(findParent(i)==node)
-                tmp.add(i);
-            }
-            return tmp;
-        }
-
         public boolean union(int u,int v)
         { 
             int upu=findParent(u);
             int upv=findParent(v);
-            List<Integer> g1=findGroup(upu);
-            List<Integer> g2=findGroup(upv);
-            for(int i: g1)
+            if(upu==upv)
+            return true;
+            for(int i[]: restrictions)
             {
-                for(int j: g2)
+                int rp1=findParent(i[0]);
+                int rp2=findParent(i[1]);
+                if((upu==rp1 && upv==rp2) || (upu==rp2 && upv==rp1))
                 {
-                    if(hm.containsKey(i) && hm.get(i).contains(j))
                     return false;
                 }
             }
-
             parent[upu]=upv;
             return true;
         }
@@ -61,7 +50,7 @@ class Solution {
         }
         boolean ans[]=new boolean[requests.length];
         int ind=0;
-        DisjointSet ds=new DisjointSet(n,hm);
+        DisjointSet ds=new DisjointSet(n,restrictions);
         for(int i[]: requests)
         {
             if(ds.union(i[0],i[1]))
